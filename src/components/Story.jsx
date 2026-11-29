@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Battery3D from './Battery3D.jsx';
+import LivePlate from './LivePlate.jsx';
 import { HERO_LINEUP } from '../data.js';
 import { cutoutCropped } from '../lib/cutout.js';
 
@@ -45,8 +46,10 @@ const MODELS = ['Battery', 'Inverter'];
 // hero plate: misty lake with a dark rock, plus a pixel-aligned water video
 // that loops by crossfading two copies; final scene: room with a wooden pedestal
 const HG = (id, w) => `https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2F${id}.png&w=${w}&q=85`;
-const LAKE = HG('hf_20261123_060932_bb1e06e4-8bd5-45a0-b4a4-24854cffb528', 2048);
-const WATER = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261123_070127_46bf2fe6-4037-462d-aa6a-55d52b357a2d.mp4';
+// hero plate: a solar farm at a misty sunrise with an empty slate slab (slab top centre at 719, 637
+// of the 1440 × 900 plate); sun at 1207, 362. Brought to life in code: sun bloom, rays, drifting
+// mist, light sweeping over the panels, sparkles and dust in the sunlight.
+const LAKE = `${BASE}photos/solar-dawn.jpg`;
 // final scene backdrop — two looks, picked with ?scene=photo (default) or ?scene=flow
 //   photo: a softly blurred real photo of where the pack works (e-rickshaw road / solar)
 //   flow:  dark stage; glowing power lines run from the pack to what it powers
@@ -69,7 +72,8 @@ const NODES = [
 const FLOW_FROM = (n) => (n.x < 720 ? [660, n.y < 600 ? 560 : 640] : [780, n.y < 600 ? 560 : 640]);
 
 // sun glints dancing on the water (frame coordinates, fixed)
-const GLINTS = Array.from({ length: 22 }, (_, i) => ({ x: 80 + ((i * 131) % 1280), y: 560 + ((i * 47) % 260), w: 18 + ((i * 13) % 34), d: 2.4 + ((i * 7) % 5) * 0.5, o: (i * 0.37) % 3 }));
+const GLINTS = Array.from({ length: 26 }, (_, i) => ({ x: 300 + ((i * 167) % 1120), y: 478 + ((i * 53) % 170), w: 10 + ((i * 13) % 22), d: 2.6 + ((i * 7) % 5) * 0.5, o: (i * 0.37) % 3 }));
+const DUST = Array.from({ length: 34 }, (_, i) => ({ x: 640 + ((i * 97) % 760), y: 180 + ((i * 61) % 460), d: 9 + ((i * 5) % 8), o: (i * 0.71) % 9, r: 1.6 + ((i * 3) % 4) * 0.6 }));
 
 // ---- curves (cubic-bezier) ----
 function bezier(x1, y1, x2, y2) {
@@ -137,7 +141,9 @@ export default function Story() {
     const layout = () => {
       const vw = rootEl.clientWidth, vh = rootEl.clientHeight;
       S.vh = vh;
-      const s = Math.max(vw / 1440, vh / 900), fl = (vw - 1440 * s) / 2, ft = (vh - 900 * s) / 2;
+      // phones: zoom the plate a little and pin it to the bottom so the slab sits higher, clear of the copy
+      const tall = vw / vh < 0.9 || vw <= 760;
+      const s = Math.max(vw / 1440, vh / 900) * (tall ? 1.1 : 1), fl = (vw - 1440 * s) / 2, ft = tall ? vh - 900 * s : (vh - 900 * s) / 2;
       const c = Math.min(vw / 1440, vh / 900), ul = (vw - 1440 * c) / 2, ut = (vh - 900 * c) / 2;
       const F = (x, y, w) => ({ x: fl + x * s, y: ft + y * s, w: w * s });
       const U = (x, y, w) => ({ x: ul + x * c, y: ut + y * c, w: w * c });
@@ -147,9 +153,9 @@ export default function Story() {
       const navBottom = hd ? hd.getBoundingClientRect().bottom - Math.min(0, rootEl.getBoundingClientRect().top) : 80;
       const R = S.R;
 
-      const K0 = F(720, 499, 262);
+      const K0 = F(719, 637, 230);
       if (portrait) K0.w = Math.min(K0.w, 0.48 * vw);
-      rootEl.style.setProperty('--pk', String(K0.w / (262 * s)));   // contact shadow follows the pack's size
+      rootEl.style.setProperty('--pk', String(K0.w / (230 * s)));   // contact shadow follows the pack's size
       const K4 = SCENE_LOOK === 'shop' ? F(713, 727, 183) : F(720, 697, 183);
       let K1, K2;
 
@@ -422,11 +428,15 @@ export default function Story() {
           </div>
           <img className="st-lake" src={LAKE} alt="" draggable="false" decoding="async" fetchpriority="high"
             onError={() => root.current?.classList.add('no-lake')} />
-          <video className="st-water" ref={reg('vidA')} src={WATER} muted playsInline preload="auto" aria-hidden="true" />
-          <video className="st-water" ref={reg('vidB')} src={WATER} muted playsInline preload="auto" aria-hidden="true" />
+          <LivePlate src={LAKE} />
           {/* premium light: low sun, rays through the mist, glints on the water */}
           <span className="st-sun" aria-hidden="true" />
-          <span className="st-rays" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+          <span className="st-mist" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className="st-rays" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
+          <span className="st-sweep" aria-hidden="true" />
+          <span className="st-dust" aria-hidden="true">
+            {DUST.map((d, i) => <i key={i} style={{ '--x': d.x, '--y': d.y, '--r': d.r, '--d': `${d.d}s`, '--o': `${-d.o}s` }} />)}
+          </span>
           <span className="st-glints" aria-hidden="true">
             {GLINTS.map((gl, i) => <i key={i} style={{ '--x': gl.x, '--y': gl.y, '--w': gl.w, '--d': `${gl.d}s`, '--o': `${-gl.o}s` }} />)}
           </span>
