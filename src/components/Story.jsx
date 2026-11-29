@@ -195,6 +195,23 @@ export default function Story() {
         setv('--th', Math.min(Math.max(16, 0.052 * vw), 34)); setv('--tf', 14); setv('--tb', 20);
         E.cta.style.top = `${Math.max(navBottom + 16, 0.13 * vh)}px`;
       }
+      // scene 1: golden lines from each chip's label down to the pack
+      if (E.links) {
+        const jt = K1.y - K1.w * R;                     // top of the pack in scene 1
+        const D = parseFloat(getComputedStyle(rootEl).getPropertyValue('--chip')) || 80;
+        let paths = '';
+        chips.forEach((el, i) => {
+          if (portrait && (i === 1 || i === 3)) return;   // on phones the top-row side chips sit above others
+          const cx = parseFloat(el.style.left), top = parseFloat(el.style.top);
+          const sy = top - D / 2 + el.offsetHeight + 10;
+          const tx = K1.x + (cx - K1.x) * 0.26, ty = jt + K1.w * R * 0.2;
+          if (ty - sy < 30) return;
+          const d = `M${cx} ${sy} C${cx} ${sy + (ty - sy) * 0.6} ${tx} ${ty - (ty - sy) * 0.5} ${tx} ${ty}`;
+          paths += `<path class="lk-b" d="${d}"/><path class="lk-r" d="${d}"/><circle class="lk-d" cx="${tx}" cy="${ty}" r="3"/>`;
+        });
+        E.links.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+        E.links.innerHTML = paths;
+      }
       // stone tray under the pack in scene 2
       const trW = K2.w * 1.75, trH = trW * 0.2;
       S.tray = { x: K2.x - trW / 2, top: K2.y - trH * 0.42, w: trW };
@@ -245,7 +262,7 @@ export default function Story() {
       E.tray.style.transform = `translate3d(${tr.x - out * (tr.x + 1.05 * tr.w)}px, ${tr.top + (1 - bene) * S.vh}px, 0)`;
       E.rows.style.opacity = val(S.rows, t);
       E.scene.style.transform = `translate3d(0, ${(1 - sc) * 100}%, 0)`;
-      const dark = sc > 0.96 || hero > 0.5;
+      const dark = true;                       // every scene is dark now
       if (dark !== S.dark) {
         S.dark = dark;
         if (dark) rootEl.setAttribute('data-theme', 'dark'); else rootEl.removeAttribute('data-theme');
@@ -449,10 +466,12 @@ export default function Story() {
 
       {/* 1 · inside the pack */}
       <div className="st-layer st-ingr" ref={reg('ingr')} aria-label="What goes into a Litpax pack">
-        {CHIPS.map((cp) => (
+        <span className="st-word" aria-hidden="true">INSIDE</span>
+        <svg className="st-links" ref={reg('links')} aria-hidden="true" />
+        {CHIPS.map((cp, i) => (
           <div className="st-chip" key={cp.name}>
             <div className="in-w">
-              <span className="st-disc"><i style={crop(cp.img)} /></span>
+              <span className="st-disc"><i style={crop(cp.img)} /><em>0{i + 1}</em></span>
               <b>{cp.name}</b>
               <small>{cp.line}</small>
             </div>
@@ -462,11 +481,13 @@ export default function Story() {
 
       {/* 2 · benefits */}
       <div className="st-layer st-bene" ref={reg('bene')}>
+        <span className="st-word st-word-b" aria-hidden="true">WHY LITPAX</span>
         <div className="st-rows" ref={reg('rows')}>
-          {ROWS.map((r) => (
+          <p className="st-rk"><i />The Litpax promise</p>
+          {ROWS.map((r, i) => (
             <div className="st-row" key={r.h}>
               <span className="st-thumb"><i style={crop(r.img)} /></span>
-              <div><h3>{r.h}</h3><p>{r.p}</p></div>
+              <div><span className="st-num">0{i + 1}</span><h3>{r.h}</h3><p>{r.p}</p></div>
             </div>
           ))}
         </div>
