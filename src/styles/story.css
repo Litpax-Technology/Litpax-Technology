@@ -308,3 +308,43 @@ html.still .hd-nav a,html.still .logo{color:#F4F5F0!important}
 .st-live{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease;pointer-events:none}
 .st-live.is-ready{opacity:1}
 .st-live.is-ready~.st-mist{display:none}
+
+
+/* =====================================================================
+   HERO · RAINY NIGHT — dark plate, light text, rain in front of the pack
+   (the motion itself lives in RainPlate.jsx)
+   ===================================================================== */
+.st-hero{background:#0E0C0A}
+.st-veil{background:none}
+.st-mark{background:linear-gradient(180deg,rgba(243,198,35,.26) 0%,rgba(243,198,35,.12) 45%,rgba(243,198,35,.02) 90%)!important;-webkit-background-clip:text;background-clip:text}
+.st-contact{left:calc(590 * var(--s));top:calc(530 * var(--s));width:calc(236 * var(--s));height:calc(22 * var(--s))}
+.st-kick{color:#E2C27A}
+.st-kick i{background:#C9963E}
+.st-head{color:#F6F2EA}
+.st-head em{background:linear-gradient(90deg,#E9B21C,#F3C623 55%,#FFD84A)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent}
+.st-sub{color:#CFC6B6}
+.st-ghost{color:#F6F2EA;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,240,210,.3)}
+.st-ghost:hover{background:rgba(255,255,255,.14)}
+.st-specs li{background:linear-gradient(135deg,rgba(30,25,20,.7),rgba(20,17,14,.5));box-shadow:0 18px 40px -26px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,230,170,.14)}
+.st-specs b{color:#F6F2EA}
+.st-specs span{color:#BDB3A3}
+@media (min-width:761px){
+  .st-hero::after{height:100%;background:
+    radial-gradient(ellipse 36% 44% at 16% 80%,rgba(8,6,4,.78),rgba(8,6,4,.35) 55%,rgba(8,6,4,0) 80%),
+    radial-gradient(ellipse 24% 40% at 88% 78%,rgba(8,6,4,.5),rgba(8,6,4,0) 75%)}
+}
+@media (max-width:760px){
+  .st-hero::after{height:36%;background:linear-gradient(180deg,rgba(8,6,4,0),rgba(8,6,4,.6) 40%,rgba(8,6,4,.85))}
+}
+/* rain in front of the pack (thin streaks, three sizes, only on the hero) */
+.st-rainfront{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:.5;transition:opacity .6s ease;
+  background-image:
+    radial-gradient(.8px 26px at 20% 30%,rgba(225,232,240,.7),rgba(225,232,240,0)),
+    radial-gradient(.7px 20px at 70% 60%,rgba(225,232,240,.55),rgba(225,232,240,0)),
+    radial-gradient(.6px 16px at 45% 80%,rgba(225,232,240,.45),rgba(225,232,240,0));
+  background-size:137px 211px,173px 263px,97px 151px;
+  animation:stRainFront .55s linear infinite}
+@keyframes stRainFront{from{background-position:0 0,40px 10px,20px 30px}to{background-position:-22px 211px,8px 273px,4px 181px}}
+.story:not([data-state="0"]) .st-rainfront{opacity:0}
+@media (prefers-reduced-motion:reduce){ .st-rainfront{animation:none;opacity:.25} }
+.st-mark{background:linear-gradient(180deg,rgba(255,236,190,.34) 0%,rgba(243,198,35,.2) 45%,rgba(243,198,35,.03) 92%)!important;-webkit-background-clip:text!important;background-clip:text!important}

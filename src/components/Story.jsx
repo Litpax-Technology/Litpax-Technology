@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Battery3D from './Battery3D.jsx';
-import LivePlate from './LivePlate.jsx';
+import RainPlate from './RainPlate.jsx';
 import { HERO_LINEUP } from '../data.js';
 import { cutoutCropped } from '../lib/cutout.js';
 
@@ -46,10 +46,10 @@ const MODELS = ['Battery', 'Inverter'];
 // hero plate: misty lake with a dark rock, plus a pixel-aligned water video
 // that loops by crossfading two copies; final scene: room with a wooden pedestal
 const HG = (id, w) => `https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2F${id}.png&w=${w}&q=85`;
-// hero plate: a solar farm at a misty sunrise with an empty slate slab (slab top centre at 719, 637
-// of the 1440 × 900 plate); sun at 1207, 362. Brought to life in code: sun bloom, rays, drifting
-// mist, light sweeping over the panels, sparkles and dust in the sunlight.
-const LAKE = `${BASE}photos/solar-dawn.jpg`;
+// hero plate: an Indian street on a rainy night — e-rickshaws and an e-scooter on charge, wet road,
+// an empty concrete block in front (block top centre at 708, 538 of the 1440 × 900 plate).
+// RainPlate brings it to life: rain, puddle rings, flickering lights, pulsing charge LEDs, headlights.
+const LAKE = `${BASE}photos/rain-night.jpg`;
 // final scene backdrop — two looks, picked with ?scene=photo (default) or ?scene=flow
 //   photo: a softly blurred real photo of where the pack works (e-rickshaw road / solar)
 //   flow:  dark stage; glowing power lines run from the pack to what it powers
@@ -72,8 +72,6 @@ const NODES = [
 const FLOW_FROM = (n) => (n.x < 720 ? [660, n.y < 600 ? 560 : 640] : [780, n.y < 600 ? 560 : 640]);
 
 // sun glints dancing on the water (frame coordinates, fixed)
-const GLINTS = Array.from({ length: 26 }, (_, i) => ({ x: 300 + ((i * 167) % 1120), y: 478 + ((i * 53) % 170), w: 10 + ((i * 13) % 22), d: 2.6 + ((i * 7) % 5) * 0.5, o: (i * 0.37) % 3 }));
-const DUST = Array.from({ length: 34 }, (_, i) => ({ x: 640 + ((i * 97) % 760), y: 180 + ((i * 61) % 460), d: 9 + ((i * 5) % 8), o: (i * 0.71) % 9, r: 1.6 + ((i * 3) % 4) * 0.6 }));
 
 // ---- curves (cubic-bezier) ----
 function bezier(x1, y1, x2, y2) {
@@ -153,9 +151,9 @@ export default function Story() {
       const navBottom = hd ? hd.getBoundingClientRect().bottom - Math.min(0, rootEl.getBoundingClientRect().top) : 80;
       const R = S.R;
 
-      const K0 = F(719, 637, 230);
+      const K0 = F(708, 540, 236);
       if (portrait) K0.w = Math.min(K0.w, 0.48 * vw);
-      rootEl.style.setProperty('--pk', String(K0.w / (230 * s)));   // contact shadow follows the pack's size
+      rootEl.style.setProperty('--pk', String(K0.w / (236 * s)));   // contact shadow follows the pack's size
       const K4 = SCENE_LOOK === 'shop' ? F(713, 727, 183) : F(720, 697, 183);
       let K1, K2;
 
@@ -236,7 +234,7 @@ export default function Story() {
       if (g !== S.grade) {
         S.grade = g;
         const sh = 1 - g;
-        E.jar.style.filter = `sepia(${0.1 * g}) saturate(${1 + 0.04 * g}) contrast(${1 + 0.02 * g}) brightness(${1 + 0.05 * g}) drop-shadow(0 0 ${10 * g}px rgba(255,214,140,${0.35 * g})) drop-shadow(0 ${18 * sh + 3 * g}px ${24 * sh + 6 * g}px rgba(27,31,26,${0.18 * sh + 0.35 * g}))`;
+        E.jar.style.filter = `sepia(${0.1 * g}) saturate(${1 + 0.04 * g}) contrast(${1 + 0.02 * g}) brightness(${1 - 0.07 * g}) drop-shadow(0 0 ${10 * g}px rgba(255,214,140,${0.35 * g})) drop-shadow(0 ${18 * sh + 3 * g}px ${24 * sh + 6 * g}px rgba(27,31,26,${0.18 * sh + 0.35 * g}))`;
         E.veil.style.opacity = hero;
       }
       E.hero.style.opacity = hero;
@@ -247,7 +245,7 @@ export default function Story() {
       E.tray.style.transform = `translate3d(${tr.x - out * (tr.x + 1.05 * tr.w)}px, ${tr.top + (1 - bene) * S.vh}px, 0)`;
       E.rows.style.opacity = val(S.rows, t);
       E.scene.style.transform = `translate3d(0, ${(1 - sc) * 100}%, 0)`;
-      const dark = sc > 0.96;
+      const dark = sc > 0.96 || hero > 0.5;
       if (dark !== S.dark) {
         S.dark = dark;
         if (dark) rootEl.setAttribute('data-theme', 'dark'); else rootEl.removeAttribute('data-theme');
@@ -428,18 +426,7 @@ export default function Story() {
           </div>
           <img className="st-lake" src={LAKE} alt="" draggable="false" decoding="async" fetchpriority="high"
             onError={() => root.current?.classList.add('no-lake')} />
-          <LivePlate src={LAKE} />
-          {/* premium light: low sun, rays through the mist, glints on the water */}
-          <span className="st-sun" aria-hidden="true" />
-          <span className="st-mist" aria-hidden="true"><i /><i /><i /><i /></span>
-          <span className="st-rays" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
-          <span className="st-sweep" aria-hidden="true" />
-          <span className="st-dust" aria-hidden="true">
-            {DUST.map((d, i) => <i key={i} style={{ '--x': d.x, '--y': d.y, '--r': d.r, '--d': `${d.d}s`, '--o': `${-d.o}s` }} />)}
-          </span>
-          <span className="st-glints" aria-hidden="true">
-            {GLINTS.map((gl, i) => <i key={i} style={{ '--x': gl.x, '--y': gl.y, '--w': gl.w, '--d': `${gl.d}s`, '--o': `${-gl.o}s` }} />)}
-          </span>
+          <RainPlate src={LAKE} />
           <span className="st-contact" aria-hidden="true" />
         </div>
         <h1 className="st-mark" ref={reg('mark')} aria-label="Litpax lithium batteries">LITPAX</h1>
@@ -543,6 +530,7 @@ export default function Story() {
 
       <div className="st-tray" ref={reg('tray')} aria-hidden="true" />
       <img className="st-jar" ref={reg('jar')} src={jarSrc || undefined} alt="Litpax 60V 32Ah lithium battery" draggable="false" />
+      <div className="st-rainfront" aria-hidden="true" />
       <div className="st-veil" ref={reg('veil')} aria-hidden="true" />
     </section>
   );
