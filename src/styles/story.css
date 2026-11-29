@@ -69,14 +69,59 @@
 .st-row h3{margin:0;font-family:var(--serif);font-weight:500;font-size:var(--rh);line-height:1.2;letter-spacing:0;color:var(--ink)}
 .st-row p{margin-top:.25em;max-width:var(--rw);font-size:var(--rp);line-height:1.45;color:#4C5249}
 
-/* ---------- 3 · warm room ---------- */
+/* ---------- 3 · showroom ---------- */
 .st-scene{z-index:4;overflow:hidden;background:#2B1F14;transform:translateY(100%);will-change:transform;color:#F4F5F0}
-.st-room-img{position:absolute;width:100%;left:0;top:-3.75%;height:auto;max-width:none;display:block;pointer-events:none;filter:brightness(1.08) saturate(1.08)}
-.st-room{position:absolute;inset:0;background:radial-gradient(ellipse 50% 45% at 55% 58%,rgba(243,198,35,.25),rgba(243,198,35,0) 70%),linear-gradient(180deg,#3A281A,#2B1F14)}
-.st-ped{position:absolute;left:calc(585 * var(--s));top:calc(690 * var(--s));width:calc(270 * var(--s));height:calc(70 * var(--s));border-radius:50%;background:linear-gradient(90deg,#5C3A22,#8D6039,#5C3A22)}
-.no-room .st-scene .st-fallback{display:block}
-.no-room .st-room-img{display:none}
-.st-3d{position:absolute;left:calc(540 * var(--s));top:calc(366 * var(--s));width:calc(360 * var(--s));height:calc(360 * var(--s));opacity:0;transition:opacity .8s ease;pointer-events:none;filter:sepia(.14) saturate(.92) contrast(.96)}
+/* final scene backdrop (see SCENE_LOOK in Story.jsx) */
+.st-scene{background:#12110D}
+.st-scene .st-frame>*{position:absolute;pointer-events:none}
+
+
+/* look 0 · shop (default): photo of a Litpax battery shop with an empty walnut plinth */
+.sh-bg{inset:0;overflow:hidden}
+.sh-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.04) contrast(1.03)}
+.sh-shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(22,14,8,.72) 0%,rgba(22,14,8,.42) 26%,rgba(22,14,8,.06) 48%,rgba(22,14,8,0) 62%,rgba(22,14,8,.25) 100%),
+  radial-gradient(ellipse 90% 85% at 50% 60%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35))}
+.shop-on .st-3d{left:calc(533 * var(--s));top:calc(396 * var(--s))}
+
+/* look 1 · photo: where the pack works, softly blurred, crossfading with the Battery / Inverter toggle */
+.sp-bg{inset:0;overflow:hidden}
+.sp-img{position:absolute;inset:-4%;background-size:cover;background-position:50% 55%;opacity:0;transform:scale(1.08);
+  filter:blur(calc(6 * var(--s))) brightness(.6) saturate(1.08);transition:opacity 1s ease,transform 6s cubic-bezier(.16,1,.3,1)}
+.sp-img.on{opacity:1;transform:scale(1)}
+.sp-shade{position:absolute;inset:0;background:
+  radial-gradient(ellipse 42% 40% at 50% 70%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%),
+  linear-gradient(180deg,rgba(12,11,8,.62) 0%,rgba(12,11,8,.18) 38%,rgba(12,11,8,.12) 62%,rgba(12,11,8,.6) 100%),
+  radial-gradient(ellipse 80% 80% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45))}
+
+/* look 2 · flow: glowing power lines from the pack to what it powers */
+.sf-bg{inset:0;background:radial-gradient(ellipse 60% 55% at 50% 55%,#2A2519 0%,#17150F 55%,#0E0D0A 100%)}
+.sf-glow{position:absolute;left:calc(470 * var(--s));top:calc(380 * var(--s));width:calc(500 * var(--s));height:calc(420 * var(--s));border-radius:50%;
+  background:radial-gradient(closest-side,rgba(243,198,35,.22),rgba(243,198,35,0));animation:sfPulse 3.2s ease-in-out infinite}
+@keyframes sfPulse{50%{opacity:.6;transform:scale(1.06)}}
+.sf-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sf-base{fill:none;stroke:rgba(243,198,35,.16);stroke-width:2}
+.sf-run{fill:none;stroke:#F3C623;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:4 26;filter:drop-shadow(0 0 4px rgba(243,198,35,.9));animation:sfRun 1.4s linear infinite}
+@keyframes sfRun{to{stroke-dashoffset:-60}}
+.sf-node{position:absolute;left:calc(var(--x) * var(--s));top:calc(var(--y) * var(--s));transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:calc(12 * var(--s))}
+.sf-ring{display:block;width:calc(128 * var(--s));height:calc(128 * var(--s));border-radius:50%;padding:calc(5 * var(--s));
+  background:#1C1912;box-shadow:0 0 0 calc(2 * var(--s)) #F3C623,0 0 calc(30 * var(--s)) rgba(243,198,35,.45);animation:sfNode 3.2s ease-in-out infinite}
+.sf-ring i{display:block;width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;filter:saturate(1.05)}
+@keyframes sfNode{50%{box-shadow:0 0 0 calc(2 * var(--s)) #F3C623,0 0 calc(46 * var(--s)) rgba(243,198,35,.7)}}
+.sf-node b{font-size:max(12px,calc(17 * var(--s)));font-weight:500;letter-spacing:.04em;color:#F4F5F0;white-space:nowrap}
+
+/* plinth with a yellow light ring */
+.sr-ped{left:calc(505 * var(--s));top:calc(662 * var(--s));width:calc(430 * var(--s));height:calc(170 * var(--s))}
+.sr-ped::after{content:"";position:absolute;left:-12%;right:-12%;top:calc(110 * var(--s));height:calc(80 * var(--s));border-radius:50%;
+  background:radial-gradient(closest-side,rgba(243,198,35,.28),rgba(243,198,35,0));z-index:-1}
+.sr-ped::before{content:"";position:absolute;left:-6%;right:-6%;top:calc(100 * var(--s));height:calc(70 * var(--s));border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0));z-index:-1}
+.sr-ped i{position:absolute;left:0;right:0;display:block}
+.sr-ped-body{top:calc(35 * var(--s));height:calc(100 * var(--s));border-radius:0 0 50% 50%/0 0 calc(35 * var(--s)) calc(35 * var(--s));
+  background:linear-gradient(90deg,#11100E 0%,#3A362F 38%,#4A453D 50%,#2A2722 70%,#0F0E0C 100%);box-shadow:0 calc(30 * var(--s)) calc(40 * var(--s)) rgba(0,0,0,.55)}
+.sr-ped-top{top:0;height:calc(70 * var(--s));border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#4B463E,#2E2B26 70%,#26231F)}
+.sr-ped-ring{top:0;height:calc(70 * var(--s));border-radius:50%;box-shadow:inset 0 0 0 calc(2 * var(--s)) rgba(243,198,35,.95),0 0 calc(22 * var(--s)) rgba(243,198,35,.5),inset 0 0 calc(18 * var(--s)) rgba(243,198,35,.25)}
+.st-3d{position:absolute;left:calc(540 * var(--s));top:calc(366 * var(--s));width:calc(360 * var(--s));height:calc(360 * var(--s));opacity:0;transition:opacity .8s ease;pointer-events:none}
+@media (max-aspect-ratio:9/10){ .sf-node{display:none} }
 .story.show3d .st-3d{opacity:1;pointer-events:auto}
 .st-cta{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:7}
 .st-cta h2{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--th);letter-spacing:.2em;line-height:1.3;color:#F4F5F0;opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1s cubic-bezier(.22,1,.36,1)}
@@ -171,3 +216,34 @@
   background:linear-gradient(180deg,rgba(255,248,234,0),rgba(255,248,234,.55) 55%,rgba(255,248,234,.8))}
 @media (min-width:761px){ .st-hero::after{height:38%;background:linear-gradient(180deg,rgba(255,248,234,0),rgba(255,248,234,.35) 60%,rgba(255,248,234,.55))} }
 @media (max-width:760px){ .st-kick{color:#4E3A12;text-shadow:0 0 12px rgba(255,248,234,.9)} .st-hero::after{height:48%;background:linear-gradient(180deg,rgba(255,248,234,0),rgba(255,248,234,.7) 40%,rgba(255,248,234,.85))} }
+.story.still .st-jar{opacity:1!important}.story.still .st-3d{opacity:0!important}
+html.still *{transition:none!important;animation-delay:0s!important}.story.still .st-cta h2,.story.still .st-btn,.story.still .st-switch{opacity:1!important;transform:none!important}
+html.still .hd-nav a,html.still .logo{color:#F4F5F0!important}
+
+/* shop look: keep the heading and switch readable over the busy shelves */
+.shop-on .sh-shade::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 36% 24% at 50% 24%,rgba(20,12,6,.55),rgba(20,12,6,0))}
+.shop-on .st-cta h2{text-shadow:0 2px 20px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.5)}
+.shop-on .st-switch{background:rgba(20,12,6,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* shop look · depth of field: the room softly blurred, the plinth and table in focus */
+.sh-img.sh-soft{filter:blur(calc(2.6 * var(--s))) contrast(1.08) saturate(1.12) brightness(.9) sepia(.06);transform:scale(1.02)}
+.sh-img.sh-sharp{filter:contrast(1.08) saturate(1.12) brightness(.94) sepia(.06);
+  -webkit-mask-image:radial-gradient(ellipse 30% 21% at 49.5% 83%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 30% 21% at 49.5% 83%,#000 45%,transparent 100%)}
+/* a warm spotlight falling on the plinth */
+.sh-light{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none;background:
+  radial-gradient(ellipse 22% 26% at 49.5% 76%,rgba(255,214,150,.32),rgba(255,214,150,0) 70%),
+  linear-gradient(180deg,rgba(255,220,160,0) 30%,rgba(255,220,160,.06) 60%,rgba(255,220,160,0) 90%)}
+/* thin glowing gold ring on the plinth rim */
+.sh-halo{position:absolute;left:calc(490 * var(--s));top:calc(678 * var(--s));width:calc(446 * var(--s));height:calc(100 * var(--s));border-radius:50%;
+  box-shadow:0 0 0 calc(1.5 * var(--s)) rgba(243,198,35,.85),0 0 calc(22 * var(--s)) rgba(243,198,35,.55),inset 0 0 calc(26 * var(--s)) rgba(243,198,35,.22);
+  animation:shHalo 3.4s ease-in-out infinite}
+@keyframes shHalo{50%{box-shadow:0 0 0 calc(1.5 * var(--s)) rgba(243,198,35,.95),0 0 calc(34 * var(--s)) rgba(243,198,35,.75),inset 0 0 calc(30 * var(--s)) rgba(243,198,35,.3)}}
+/* the live battery: warm rim glow so it pops off the room */
+.shop-on .st-3d{filter:brightness(1.06) contrast(1.04) drop-shadow(0 0 calc(26 * var(--s)) rgba(243,198,35,.35))}
+.story.still .shop-on ~ .st-jar,.story.still .st-jar{filter:drop-shadow(0 0 18px rgba(243,198,35,.35))!important}
+/* content: stronger heading with a yellow second line, glowing button */
+.shop-on .st-cta h2{font-weight:500;text-shadow:0 2px 24px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+.shop-on .st-hl{color:#F3C623;text-shadow:0 2px 24px rgba(0,0,0,.8),0 0 22px rgba(243,198,35,.35)}
+.shop-on .st-btn{box-shadow:0 0 0 6px rgba(243,198,35,.18),0 16px 36px -12px rgba(243,198,35,.9)}
+.shop-on .sh-shade::after{background:radial-gradient(ellipse 40% 28% at 50% 24%,rgba(18,10,5,.68),rgba(18,10,5,0))}
+@media (prefers-reduced-motion:reduce){ .sh-halo{animation:none} }

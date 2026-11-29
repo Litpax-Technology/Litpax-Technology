@@ -9,7 +9,7 @@ import { cutoutCropped } from '../lib/cutout.js';
 //   0 hero        — the pack stands on a rock in a sunlit, misty lake
 //   1 inside      — the pack grows and drops; five round close-ups ring it
 //   2 benefits    — a panel rises with a stone tray that catches the pack
-//   3 stage       — a warm room rises; the pack sinks onto a wooden pedestal
+//   3 stage       — the Litpax showroom rises; the pack sinks onto a lit plinth
 //                   and turns into the live 3D model (battery or inverter)
 // Each wheel flick / swipe / arrow key plays one whole, time-based transition.
 // After scene 3 the page scrolls on normally into the rest of the site.
@@ -47,7 +47,26 @@ const MODELS = ['Battery', 'Inverter'];
 const HG = (id, w) => `https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2F${id}.png&w=${w}&q=85`;
 const LAKE = HG('hf_20261123_060932_bb1e06e4-8bd5-45a0-b4a4-24854cffb528', 2048);
 const WATER = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261123_070127_46bf2fe6-4037-462d-aa6a-55d52b357a2d.mp4';
-const ROOM = HG('hf_20261123_060933_bddedf90-ba56-477b-9c32-901bc025bdb0', 2048);
+// final scene backdrop — two looks, picked with ?scene=photo (default) or ?scene=flow
+//   photo: a softly blurred real photo of where the pack works (e-rickshaw road / solar)
+//   flow:  dark stage; glowing power lines run from the pack to what it powers
+const PH = (f) => `${BASE}photos/${f}`;
+const SCENE_PHOTOS = [PH('app-erick.jpg'), PH('app-solar.jpg')];
+const SCENE_LINES = ['READY FOR YOUR ROAD.', 'POWER FOR YOUR HOME.'];
+const SCENE_PARAM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('scene') : null;
+const SCENE_LOOK = SCENE_PARAM === 'flow' || SCENE_PARAM === 'photo' ? SCENE_PARAM : 'shop';
+// shop look (default): a photo of a Litpax battery shop — shelves of packs and cells, an
+// e-scooter, sun through the window — with an empty walnut plinth the live model stands on.
+// Plinth top centre in the 1440 × 900 plate: (713, 727).
+const SHOP = `${BASE}photos/litpax-showroom.jpg`;
+// flow nodes in frame coordinates (pack sits at 720, ~600)
+const NODES = [
+  { x: 250, y: 430, img: PH('app-erick.jpg'), t: 'E-Rickshaw' },
+  { x: 300, y: 690, img: PH('app-ebike.jpg'), t: 'E-Bike & Scooter' },
+  { x: 1190, y: 430, img: PH('app-solar.jpg'), t: 'Solar & Inverter' },
+  { x: 1140, y: 690, img: PH('app-telecom.jpg'), t: 'Telecom backup' },
+];
+const FLOW_FROM = (n) => (n.x < 720 ? [660, n.y < 600 ? 560 : 640] : [780, n.y < 600 ? 560 : 640]);
 
 // sun glints dancing on the water (frame coordinates, fixed)
 const GLINTS = Array.from({ length: 22 }, (_, i) => ({ x: 80 + ((i * 131) % 1280), y: 560 + ((i * 47) % 260), w: 18 + ((i * 13) % 34), d: 2.4 + ((i * 7) % 5) * 0.5, o: (i * 0.37) % 3 }));
@@ -88,7 +107,7 @@ export default function Story() {
   const els = useRef({});
   const reg = (k) => (el) => { els.current[k] = el; };
   const [jarSrc, setJarSrc] = useState(null);
-  const [model, setModel] = useState(0);
+  const [model, setModel] = useState(() => (typeof location !== 'undefined' && new URLSearchParams(location.search).get('m') === '1' ? 1 : 0));
   const st = useRef({
     state: 0, R: 900 / 1200, K: null, W: 300, tray: null, vh: 800,
     jx: ch(0), jy: ch(0), jw: ch(0), hero: ch(1), bene: ch(0), out: ch(0), rows: ch(0), scene: ch(0), intro: ch(0),
@@ -131,7 +150,7 @@ export default function Story() {
       const K0 = F(720, 499, 262);
       if (portrait) K0.w = Math.min(K0.w, 0.48 * vw);
       rootEl.style.setProperty('--pk', String(K0.w / (262 * s)));   // contact shadow follows the pack's size
-      const K4 = F(720, 697, 183);
+      const K4 = SCENE_LOOK === 'shop' ? F(713, 727, 183) : F(720, 697, 183);
       let K1, K2;
 
       const chips = [...rootEl.querySelectorAll('.st-chip')];
@@ -271,6 +290,9 @@ export default function Story() {
       }
     };
     window.litpaxStory = { go: (n, instant) => go(n, instant), get state() { return S.state; } };
+    // preview helper: ?go=3 opens straight on a scene
+    const goAt = Number(new URLSearchParams(location.search).get('go'));
+    if (goAt) setTimeout(() => { go(goAt, true); if (location.search.includes('still')) { rootEl.classList.add('still'); document.documentElement.classList.add('still'); } setTimeout(() => dispatchEvent(new Event('scroll')), 300); }, 400);
 
     // ---------------- input: one gesture = one scene ----------------
     let lockUntil = 0, acc = 0, lastWheel = 0, prevD = 0, needFresh = false;
@@ -454,20 +476,52 @@ export default function Story() {
       </div>
 
       {/* 3 · warm room with the wooden pedestal and the live 3D model */}
-      <div className="st-layer st-scene" ref={reg('scene')}>
+      <div className={`st-layer st-scene${SCENE_LOOK === 'shop' ? ' shop-on' : ''}`} ref={reg('scene')}>
         <div className="st-frame">
-          <div className="st-fallback">
-            <div className="st-room" />
-            <div className="st-ped" />
-          </div>
-          <img className="st-room-img" src={ROOM} alt="" draggable="false" decoding="async" loading="lazy"
-            onError={() => root.current?.classList.add('no-room')} />
+          {SCENE_LOOK === 'shop' ? (
+            <div className="sh-bg" aria-hidden="true">
+              <img className="sh-img sh-soft" src={SHOP} alt="" draggable="false" decoding="async" loading="lazy" />
+              <img className="sh-img sh-sharp" src={SHOP} alt="" draggable="false" decoding="async" loading="lazy" />
+              <div className="sh-light" />
+              <div className="sh-halo" />
+              <div className="sh-shade" />
+            </div>
+          ) : SCENE_LOOK === 'photo' ? (
+            <div className="sp-bg" aria-hidden="true">
+              {SCENE_PHOTOS.map((p, i) => <div key={p} className={`sp-img${model === i ? ' on' : ''}`} style={{ backgroundImage: `url("${p}")` }} />)}
+              <div className="sp-shade" />
+            </div>
+          ) : (
+            <div className="sf-bg" aria-hidden="true">
+              <div className="sf-glow" />
+              <svg className="sf-lines" viewBox="0 0 1440 900" preserveAspectRatio="none">
+                {NODES.map((n, i) => {
+                  const [x0, y0] = FLOW_FROM(n);
+                  const mx = (x0 + n.x) / 2;
+                  const d = `M${x0} ${y0} C${mx} ${y0} ${mx} ${n.y} ${n.x} ${n.y}`;
+                  return (
+                    <g key={i}>
+                      <path d={d} className="sf-base" />
+                      <path d={d} className="sf-run" style={{ animationDelay: `${-i * 0.45}s` }} />
+                    </g>
+                  );
+                })}
+              </svg>
+              {NODES.map((n) => (
+                <div key={n.t} className="sf-node" style={{ '--x': n.x, '--y': n.y }}>
+                  <span className="sf-ring"><i style={{ backgroundImage: `url("${n.img}")` }} /></span>
+                  <b>{n.t}</b>
+                </div>
+              ))}
+            </div>
+          )}
+          {SCENE_LOOK !== 'shop' && <div className="sr-ped" aria-hidden="true"><i className="sr-ped-body" /><i className="sr-ped-top" /><i className="sr-ped-ring" /></div>}
           <div className="st-3d">
             <Battery3D look="room" active={model} fallback={HERO_LINEUP.front} alt={`Litpax ${MODELS[model].toLowerCase()}, 3D model — drag to rotate`} />
           </div>
         </div>
         <div className="st-cta" ref={reg('cta')}>
-          <h2>BUILT IN SIRSA,<br />READY FOR YOUR ROAD.</h2>
+          <h2>BUILT IN SIRSA,<br /><span className="st-hl">{SCENE_LOOK === 'flow' ? 'POWERING EVERY ROAD.' : SCENE_LINES[model]}</span></h2>
           <a className="st-btn" href="#products">Explore batteries</a>
           <div className="st-switch" role="tablist" aria-label="Choose 3D model">
             {MODELS.map((m, i) => (
