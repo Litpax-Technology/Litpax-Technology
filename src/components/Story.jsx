@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Battery3D from './Battery3D.jsx';
-import RainPlate from './RainPlate.jsx';
+import CinemaPlate from './CinemaPlate.jsx';
 import { HERO_LINEUP } from '../data.js';
 import { cutoutCropped } from '../lib/cutout.js';
 
@@ -46,10 +46,11 @@ const MODELS = ['Battery', 'Inverter'];
 // hero plate: misty lake with a dark rock, plus a pixel-aligned water video
 // that loops by crossfading two copies; final scene: room with a wooden pedestal
 const HG = (id, w) => `https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2F${id}.png&w=${w}&q=85`;
-// hero plate: an Indian street on a rainy night — e-rickshaws and an e-scooter on charge, wet road,
-// an empty concrete block in front (block top centre at 708, 538 of the 1440 × 900 plate).
-// RainPlate brings it to life: rain, puddle rings, flickering lights, pulsing charge LEDs, headlights.
-const LAKE = `${BASE}photos/rain-night.jpg`;
+// hero plate: a cinematic key visual — the Litpax pack floating over a wet black floor, gold light
+// trails round it, an e-rickshaw and an e-scooter in the haze. CinemaPlate animates it (the pack
+// floats, light runs round the trails, sparks, haze, rippling reflection). The cut-out pack (.st-jar)
+// stays hidden on the hero and fades in as it lifts off into scene 1.
+const LAKE = `${BASE}photos/dealer-cinematic.jpg`;
 // final scene backdrop — two looks, picked with ?scene=photo (default) or ?scene=flow
 //   photo: a softly blurred real photo of where the pack works (e-rickshaw road / solar)
 //   flow:  dark stage; glowing power lines run from the pack to what it powers
@@ -151,9 +152,13 @@ export default function Story() {
       const navBottom = hd ? hd.getBoundingClientRect().bottom - Math.min(0, rootEl.getBoundingClientRect().top) : 80;
       const R = S.R;
 
-      const K0 = F(708, 540, 236);
-      if (portrait) K0.w = Math.min(K0.w, 0.48 * vw);
-      rootEl.style.setProperty('--pk', String(K0.w / (236 * s)));   // contact shadow follows the pack's size
+      // hero plate: on phones scale it down so the pack fits the width (~62 %), with its base a little
+      // above the copy; the plate's dark edges fade into the page (see .st-hero .st-frame)
+      let hs = s, hfl = fl, hft = ft;
+      if (tall) { hs = Math.min(s, (0.62 * vw) / 354); hfl = (vw - 1440 * hs) / 2; hft = 0.6 * vh - 615 * hs; }
+      setv('--hs', hs); setv('--hfl', hfl); setv('--hft', hft);
+      const K0 = { x: hfl + 720 * hs, y: hft + 615 * hs, w: 354 * hs };
+      rootEl.style.setProperty('--pk', String(K0.w / (354 * s)));   // contact shadow follows the pack's size
       const K4 = SCENE_LOOK === 'shop' ? F(713, 727, 183) : F(720, 697, 183);
       let K1, K2;
 
@@ -443,7 +448,7 @@ export default function Story() {
           </div>
           <img className="st-lake" src={LAKE} alt="" draggable="false" decoding="async" fetchpriority="high"
             onError={() => root.current?.classList.add('no-lake')} />
-          <RainPlate src={LAKE} />
+          <CinemaPlate src={LAKE} focusX={0.53} className="st-live" />
           <span className="st-contact" aria-hidden="true" />
         </div>
         <h1 className="st-mark" ref={reg('mark')} aria-label="Litpax lithium batteries">LITPAX</h1>
@@ -551,7 +556,6 @@ export default function Story() {
 
       <div className="st-tray" ref={reg('tray')} aria-hidden="true" />
       <img className="st-jar" ref={reg('jar')} src={jarSrc || undefined} alt="Litpax 60V 32Ah lithium battery" draggable="false" />
-      <div className="st-rainfront" aria-hidden="true" />
       <div className="st-veil" ref={reg('veil')} aria-hidden="true" />
     </section>
   );

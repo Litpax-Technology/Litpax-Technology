@@ -400,3 +400,22 @@ html.still .hd-nav a,html.still .logo{color:#F4F5F0!important}
   .st-word{font-size:calc(150 * var(--c,1px));-webkit-text-stroke:1px rgba(243,198,35,.16)}
   .st-word{font-size:22vw}.st-word-b{font-size:15vw;top:auto;bottom:6%;transform:none}
 }
+
+
+/* =====================================================================
+   HERO · CINEMATIC KEY VISUAL — the pack is part of the photo; the cut-out
+   pack stays hidden here and fades in as it lifts off into scene 1
+   ===================================================================== */
+.cine-plate{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+.cine-plate.is-ready{opacity:1}
+.st-lake{object-position:53% 50%}
+.story[data-state="0"] .st-jar{opacity:0}
+.st-contact{display:none}
+.st-hero{background:#0B0A08}
+.st-mark{-webkit-mask-image:radial-gradient(ellipse 17% 85% at 50% 80%,transparent 62%,#000 96%);mask-image:radial-gradient(ellipse 17% 85% at 50% 80%,transparent 62%,#000 96%)}
+/* the hero plate has its own scale (smaller on phones), edges fading into the dark page */
+.st-hero .st-frame{left:var(--hfl);top:var(--hft);width:calc(1440 * var(--hs));height:calc(900 * var(--hs))}
+@media (max-width:760px),(max-aspect-ratio:9/10){
+  .st-hero .st-frame{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 82%,transparent 100%)}
+  .st-mark{-webkit-mask-image:radial-gradient(ellipse 40% 90% at 50% 80%,transparent 60%,#000 98%);mask-image:radial-gradient(ellipse 40% 90% at 50% 80%,transparent 60%,#000 98%)}
+}

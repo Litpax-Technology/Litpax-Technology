@@ -9,7 +9,7 @@ const ph = (f) => `${import.meta.env.BASE_URL}photos/${f}`;
 
 export const PHOTOS = {
   hero: ph('ev-charge.jpg'),       // EV charging close-up
-  band: ph('ev-home.jpg'),         // home EV charging + solar carport
+  band: ph('litpax-showroom.jpg'), // Litpax battery showroom (dealer band)
   process: ph('assembly.jpg'),     // precision robotic assembly
   cta: ph('circuit.jpg'),          // electronics / circuit board
   solar: ph('app-solar.jpg'),      // solar panels
